@@ -423,4 +423,8 @@ FodyWeavers.xsd
 *.msp
 
 # Official VS Code C# Dev Kit Extension exclusion
+<<<<<<< HEAD
 #*.lscache
+=======
+#*.lscache
+>>>>>>> 9889e319f13236e628bc2b1e5f1dc66150743123
