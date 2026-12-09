@@ -10,7 +10,7 @@ using System.Drawing;
 
 namespace Snake.Objects
 {
-    public class Snake
+    public class Snake1
     {
         public List<Point> Body { get; set; }
         public Movement Movement { get; set; }
@@ -19,7 +19,7 @@ namespace Snake.Objects
 
         private int height;
 
-        public Snake(int StartX, int StartY, int height,int widht)
+        public Snake1(int StartX, int StartY, int height,int widht)
         {
             Body = new List<Point> { new Point(StartX, StartY) };
             Movement = new Movement();
