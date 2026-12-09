@@ -55,14 +55,7 @@ namespace Snake.Objects
         public bool WallCollision()
         {
             Point head = Body[0];
-            for (int i = 1;i < Body.Count; i++)
-            {
-                if (head.X < 0 || head.X >=width || head.Y < 0 || head.Y>= height)
-                {
-                    return true;
-                }
-            }
-            return false;
+            return head.X < 0 || head.X >= width || head.Y < 0 || head.Y >= height;
         }
     }
 }

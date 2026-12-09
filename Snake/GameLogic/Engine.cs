@@ -1,79 +1,67 @@
-﻿using System;
+﻿using Snake.Objects;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Snake.Objects;
 using System.Drawing;
-using System.Windows.Forms;
+using System.Linq;
 
 namespace Snake.GameLogic
 {
-    public class Engine 
+    public class Engine
     {
         public Snake1 Snake { get; private set; }
-
-        public Apples Apples{ get; private set; }
-
+        public Apples Apples { get; private set; }
         public HashSet<Point> Rocks { get; private set; } = new HashSet<Point>();
-
         public int Score { get; private set; }
 
         private int width;
         private int height;
+        private static readonly Random rng = new Random();
 
-        public Engine(int  width, int height,int numberOfRocks)
+        public Engine(int width, int height, int numberOfRocks)
         {
             this.width = width;
             this.height = height;
-            Snake = new Snake1(5,5,width,height);
-            Apples = new Apples(width,height,Rocks.ToList());
 
+            Rocks.Clear();
+            RockGenerator(numberOfRocks);
+
+            Snake = new Snake1(5, 5, height, width);
+            Apples = new Apples(width, height, Rocks.ToList());
         }
 
-        private void RockGenerator (int numberOfRocks)
+        private void RockGenerator(int numberOfRocks)
         {
-            Random random = new Random();
-            Rocks.Clear();
+            int maxFree = width * height - 1;
+            int count = Math.Min(numberOfRocks, maxFree);
 
-            for (int i = 0; i < numberOfRocks; i++)
+            for (int i = 0; i < count; i++)
             {
                 Point rock;
                 do
                 {
-                    rock = new Point(random.Next(0, width),random.Next(0,height));
+                    rock = new Point(rng.Next(0, width), rng.Next(0, height));
                 }
-                while (Rocks.Contains(rock)|| Rocks.Equals(Apples.Position));
-
+                while (Rocks.Contains(rock) || rock == new Point(5, 5));
                 Rocks.Add(rock);
             }
         }
 
-        public bool GameProcess()
+        public bool Tick()
         {
             bool grow = Snake.Body[0] == Apples.Position;
+
+            Snake.Move(grow);
+
             if (grow)
             {
                 Score++;
-                Apples.AppleGeneration(width, height,Rocks.ToList());
+                Apples.AppleGeneration(width, height, Rocks.ToList());
             }
+
             if (Snake.SelfCollision() || Snake.WallCollision() || Rocks.Contains(Snake.Body[0]))
-            {
                 return false;
-            }
+
             return true;
         }
-
-        public void Reset(int numberOfRocks)
-        {
-            Score = 0;
-            Snake = new Snake1(5, 5, width, height);
-            RockGenerator(numberOfRocks);
-            Apples.AppleGeneration(width,height,Rocks.ToList());
-        }
-
-
-
-
     }
 }

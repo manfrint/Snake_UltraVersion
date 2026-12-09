@@ -21,5 +21,13 @@ namespace Snake.Forms
         {
             this.Close();
         }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            this.Hide();
+            GameForm game = new GameForm();
+            game.ShowDialog();
+            this.Show();
+        }
     }
 }
