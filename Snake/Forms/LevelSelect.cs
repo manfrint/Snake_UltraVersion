@@ -8,13 +8,18 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace Snake
+namespace Snake.Forms
 {
-    public partial class Form1 : Form
+    public partial class LevelSelect : Form
     {
-        public Form1()
+        public LevelSelect()
         {
             InitializeComponent();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }
