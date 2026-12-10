@@ -67,6 +67,7 @@
             this.button3.TabIndex = 1;
             this.button3.Text = "2 уровень";
             this.button3.UseVisualStyleBackColor = false;
+            this.button3.Click += new System.EventHandler(this.button3_Click);
             // 
             // button4
             // 
@@ -83,6 +84,7 @@
             this.button4.TabIndex = 1;
             this.button4.Text = "3 уровень";
             this.button4.UseVisualStyleBackColor = false;
+            this.button4.Click += new System.EventHandler(this.button4_Click);
             // 
             // button1
             // 

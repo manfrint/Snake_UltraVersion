@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Snake.GameLogic;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -22,12 +23,23 @@ namespace Snake.Forms
             this.Close();
         }
 
-        private void button2_Click(object sender, EventArgs e)
+        private void button2_Click(object sender, EventArgs e) => StartLevel(Levels.Level1);
+
+        private void button3_Click(object sender, EventArgs e) => StartLevel(Levels.Level2);
+
+
+        private void button4_Click(object sender, EventArgs e) => StartLevel(Levels.Level3);
+
+
+        private void StartLevel(Level level)
         {
-            this.Hide();
-            GameForm game = new GameForm();
-            game.ShowDialog();
-            this.Show();
+            Hide();
+            using (var game = new GameForm(level))
+            {
+                game.ShowDialog();
+            }
+            Show();
         }
+
     }
 }

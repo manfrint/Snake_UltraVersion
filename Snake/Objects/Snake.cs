@@ -26,17 +26,22 @@ namespace Snake.Objects
             this.width = widht; 
             this.height = height;
         }
-        public void Move (bool grow)
+        public void Move(bool grow, bool wrap)
         {
             Movement.Update();
             Point newHead = Movement.GetNextPosition(Body[0]);
-            Body.Insert(0, newHead);
 
+            if (wrap)
+            {
+                newHead = new Point(
+                    ((newHead.X % width) + width) % width,
+                    ((newHead.Y % height) + height) % height);
+            }
+            Body.Insert(0, newHead);
             if (!grow)
             {
-                Body.RemoveAt(Body.Count -1);
-            }
-
+                Body.RemoveAt(Body.Count - 1);
+            }    
         }
 
         public bool SelfCollision()

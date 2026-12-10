@@ -14,7 +14,7 @@ namespace Snake.GameLogic
             Name = "Классика",
             Width = 20,
             Height = 20,
-            RockCount = 5,
+            RockCount = 20,
             WallsKill = false,
             IsMaze = false,
             TeleportPairs = 0,

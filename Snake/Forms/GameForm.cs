@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,29 +17,56 @@ namespace Snake.Forms
     {
         private Engine engine;
         private Timer timer;
-        private const int Cell = 50;
-        private const int BaseInterval = 250;
-        private const int FieldSize = 20;
 
-        public GameForm()
+        private int cell = 20;
+        private int offsetX = 0;
+        private int offsetY = 0;
+
+        private readonly Level level;
+
+        public GameForm(Level level)
         {
             InitializeComponent();
+            this.level = level;
+            Text = $"Змейка — Уровень {level.Number}: {level.Name}";
         }
 
         private void GameForm_Load(object sender, EventArgs e)
         {
-            engine = new Engine(FieldSize, FieldSize, 15);
+            engine = new Engine(level);
 
-            ClientSize = new Size(FieldSize * Cell, FieldSize * Cell);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MaximizeBox = true;
+            MinimizeBox = true;
             StartPosition = FormStartPosition.CenterParent;
             KeyPreview = true;
             DoubleBuffered = true;
 
-            timer = new Timer { Interval = BaseInterval };
+            if (ClientSize.Width < 400 || ClientSize.Height < 400)
+                ClientSize = new Size(700, 700);
+
+            Resize += (s, ev) => RecalculateCell();
+            RecalculateCell();
+
+            timer = new Timer { Interval = level.BaseInterval };
             timer.Tick += Timer_Tick;
             timer.Start();
+        }
+
+        private void RecalculateCell()
+        {
+            if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
+
+            int newCell = Math.Min(
+                ClientSize.Width / level.Width,
+                ClientSize.Height / level.Height);
+            if (newCell < 8) newCell = 8;
+            cell = newCell;
+
+            offsetX = (ClientSize.Width - level.Width * cell) / 2;
+            offsetY = (ClientSize.Height - level.Height * cell) / 2;
+
+            Invalidate();
         }
 
         private void Timer_Tick(object sender, EventArgs e)
@@ -49,16 +77,15 @@ namespace Snake.Forms
                 MessageBox.Show($"Game Over\nОчки: {engine.Score}", "Конец игры");
                 return;
             }
-
             UpdateTimerInterval();
             Invalidate();
         }
 
         private void UpdateTimerInterval()
         {
-            int newInterval = (int)(BaseInterval * engine.SpeedMultiplier);
+            int newInterval = (int)(level.BaseInterval * engine.SpeedMultiplier);
             if (newInterval < 60) newInterval = 60;
-            if (newInterval > 800) newInterval = 800;
+            if (newInterval > 900) newInterval = 900;
             if (timer.Interval != newInterval) timer.Interval = newInterval;
         }
 
@@ -81,91 +108,135 @@ namespace Snake.Forms
             var g = e.Graphics;
             g.Clear(Color.Olive);
 
+            g.TranslateTransform(offsetX, offsetY);
+            g.InterpolationMode = InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+
+            // камни
             foreach (var rock in engine.Rocks)
-            {
-                var rect = new Rectangle(rock.X * Cell, rock.Y * Cell, Cell, Cell);
-                g.DrawImage(Properties.Resources.bomb, rect);
-            }   
+                g.FillRectangle(Brushes.DimGray, rock.X * cell, rock.Y * cell, cell, cell);
 
+            // телепорты
+            foreach (var tp in engine.Teleports.Keys)
+                DrawTeleport(g, tp);
 
+            // еда
             DrawFood(g, engine.Food);
 
-            Brush bodyBrush = engine.IsGhost
-                ? new SolidBrush(Color.FromArgb(120, 100, 200, 100))
-                : Brushes.ForestGreen;
+            // тело змейки
+            Brush bodyBrush = Brushes.ForestGreen;
+            SolidBrush ghostBrush = null;
+            if (engine.IsGhost)
+            {
+                ghostBrush = new SolidBrush(Color.FromArgb(120, 100, 200, 100));
+                bodyBrush = ghostBrush;
+            }
 
             for (int i = engine.Snake.Body.Count - 1; i >= 1; i--)
             {
                 var p = engine.Snake.Body[i];
-                g.FillRectangle(bodyBrush, p.X * Cell, p.Y * Cell, Cell, Cell);
+                g.FillRectangle(bodyBrush, p.X * cell, p.Y * cell, cell, cell);
             }
-            if (engine.IsGhost) ((SolidBrush)bodyBrush).Dispose();
+            if (ghostBrush != null) ghostBrush.Dispose();
 
+            // голова
             var head = engine.Snake.Body[0];
-            var headRect = new Rectangle(head.X * Cell, head.Y * Cell, Cell, Cell);
+            var headRect = new Rectangle(head.X * cell, head.Y * cell, cell, cell);
             if (engine.IsGhost)
-                g.FillRectangle(new SolidBrush(Color.FromArgb(180, 150, 220, 150)), headRect);
+            {
+                using (var hb = new SolidBrush(Color.FromArgb(180, 150, 220, 150)))
+                    g.FillRectangle(hb, headRect);
+            }
             g.DrawImage(Properties.Resources.Venomancer_mapicon_dota2_gameasset, headRect);
 
+            // HUD — без сдвига
+            g.ResetTransform();
+            g.InterpolationMode = InterpolationMode.Default;
+            g.PixelOffsetMode = PixelOffsetMode.Default;
 
-            g.DrawString($"Очки: {engine.Score}", this.Font, Brushes.White, 5, 5);
-            DrawEffects(g);
+            DrawHud(g);
+        }
+
+        private void DrawTeleport(Graphics g, Point tp)
+        {
+            var rect = new Rectangle(tp.X * cell, tp.Y * cell, cell, cell);
+            using (var b = new SolidBrush(Color.FromArgb(160, 150, 80, 220)))
+                g.FillEllipse(b, rect);
+            using (var p = new Pen(Color.MediumPurple, Math.Max(2, cell / 12f)))
+                g.DrawEllipse(p, rect);
+            using (var f = new Font("Segoe UI Symbol", cell * 0.5f))
+            {
+                var size = g.MeasureString("◉", f);
+                g.DrawString("◉", f, Brushes.White,
+                    rect.X + (cell - size.Width) / 2,
+                    rect.Y + (cell - size.Height) / 2);
+            }
         }
 
         private void DrawFood(Graphics g, Food food)
         {
             var p = food.Position;
-            var rect = new Rectangle(p.X * Cell, p.Y * Cell, Cell, Cell);
+            var rect = new Rectangle(p.X * cell, p.Y * cell, cell, cell);
 
             switch (food.Type)
             {
                 case FoodType.Apple:
                     g.FillEllipse(Brushes.Red, rect);
                     break;
-
                 case FoodType.GoldenApple:
                     g.FillEllipse(Brushes.Gold, rect);
-                    using (var pen = new Pen(Color.DarkGoldenrod, 2))
+                    using (var pen = new Pen(Color.DarkGoldenrod, Math.Max(2, cell / 15f)))
                         g.DrawEllipse(pen, rect);
                     break;
-
                 case FoodType.Ghost:
                     using (var b = new SolidBrush(Color.FromArgb(140, 200, 200, 255)))
                         g.FillEllipse(b, rect);
                     break;
-
                 case FoodType.Freeze:
                     g.FillEllipse(Brushes.LightBlue, rect);
-                    using (var f = new Font("Segoe UI Symbol", 12))
-                        g.DrawString("❄", f, Brushes.White, rect.X + 6, rect.Y + 3);
+                    DrawCenteredSymbol(g, "❄", rect, Brushes.White);
                     break;
-
                 case FoodType.Scissors:
                     g.FillEllipse(Brushes.Silver, rect);
-                    using (var f = new Font("Segoe UI Symbol", 11))
-                        g.DrawString("✂", f, Brushes.Black, rect.X + 6, rect.Y + 4);
+                    DrawCenteredSymbol(g, "✂", rect, Brushes.Black);
                     break;
             }
         }
 
-        private void DrawEffects(Graphics g)
+        private void DrawCenteredSymbol(Graphics g, string symbol, Rectangle rect, Brush brush)
         {
-            int x = ClientSize.Width - 170;
-            int y = 5;
+            using (var f = new Font("Segoe UI Symbol", cell * 0.5f))
+            {
+                var size = g.MeasureString(symbol, f);
+                g.DrawString(symbol, f, brush,
+                    rect.X + (cell - size.Width) / 2,
+                    rect.Y + (cell - size.Height) / 2);
+            }
+        }
 
-            if (engine.IsSpeedBoosted)
+        private void DrawHud(Graphics g)
+        {
+            float fontSize = Math.Max(10f, Math.Min(28f, cell * 0.45f));
+            using (var font = new Font("Segoe UI", fontSize, FontStyle.Bold))
             {
-                g.DrawString($"Ускорение: {engine.SpeedBoostTicksLeft}", this.Font, Brushes.Gold, x, y);
-                y += 18;
-            }
-            if (engine.IsGhost)
-            {
-                g.DrawString($"Призрак: {engine.GhostTicksLeft}", this.Font, Brushes.LightCyan, x, y);
-                y += 18;
-            }
-            if (engine.IsFrozen)
-            {
-                g.DrawString($"Заморозка: {engine.FreezeTicksLeft}", this.Font, Brushes.LightBlue, x, y);
+                g.DrawString($"Ур.{level.Number}  Очки: {engine.Score}",
+                             font, Brushes.White, 8, 8);
+
+                int x = ClientSize.Width - (int)g.MeasureString("Ускорение: 99", font).Width - 10;
+                int y = 8;
+
+                if (engine.IsSpeedBoosted)
+                {
+                    g.DrawString($"Ускорение: {engine.SpeedBoostTicksLeft}", font, Brushes.Gold, x, y);
+                    y += (int)font.GetHeight() + 2;
+                }
+                if (engine.IsGhost)
+                {
+                    g.DrawString($"Призрак: {engine.GhostTicksLeft}", font, Brushes.LightCyan, x, y);
+                    y += (int)font.GetHeight() + 2;
+                }
+                if (engine.IsFrozen)
+                    g.DrawString($"Заморозка: {engine.FreezeTicksLeft}", font, Brushes.LightBlue, x, y);
             }
         }
     }
