@@ -91,6 +91,16 @@ namespace Snake.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] i__4__Photoroom {
+            get {
+                object obj = ResourceManager.GetObject("i-_4_-Photoroom", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
         internal static System.Drawing.Bitmap i__4__Photoroom1 {
