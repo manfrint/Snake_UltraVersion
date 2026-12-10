@@ -22,10 +22,10 @@ namespace Snake.Objects
             this.random = random;
         }
 
-        public void Regenerate(int width, int height, HashSet<Point> occupied)
+        public void FoodSpawn(int width, int height, HashSet<Point> occupied)
         {
             int maxAttempts = width * height * 2;
-            int attempts = 0;
+            int attempts = 0;   
             do
             {
                 Position = new Point(random.Next(0, width), random.Next(0, height));
