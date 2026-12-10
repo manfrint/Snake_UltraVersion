@@ -30,7 +30,7 @@ namespace Snake.Forms
             timer.Start();
 
             KeyPreview = true;
-            DoubleBuffered = true;
+            DoubleBuffered = true; 
             ClientSize = new Size(20 * Cell, 20 * Cell);
         }
 
@@ -48,11 +48,10 @@ namespace Snake.Forms
         {
             switch (e.KeyCode)
             {
-                case Keys.Up: engine.Snake.Movement.SetDerection("Up"); break;
-                case Keys.Down: engine.Snake.Movement.SetDerection("Down"); break;
-                case Keys.Left: engine.Snake.Movement.SetDerection("Left"); break;
-                case Keys.Right: engine.Snake.Movement.SetDerection("Right"); break;
-                case Keys.Escape: /* пауза/выход */ break;
+                case Keys.Up: engine.Snake.Movement.SetDirection("Up"); break;
+                case Keys.Down: engine.Snake.Movement.SetDirection("Down"); break;
+                case Keys.Left: engine.Snake.Movement.SetDirection("Left"); break;
+                case Keys.Right: engine.Snake.Movement.SetDirection("Right"); break;
             }
         }
         protected override void OnPaint(PaintEventArgs e)
@@ -78,8 +77,8 @@ namespace Snake.Forms
             }
 
             var head = engine.Snake.Body[0];
-
-            g.FillRectangle(Brushes.LightGreen, head.X * Cell, head.Y * Cell, Cell, Cell);
+            var headRect = new Rectangle(head.X * Cell, head.Y * Cell, Cell, Cell);
+            g.DrawImage(Properties.Resources.Venomancer_mapicon_dota2_gameasset, headRect);
 
 
             g.DrawString($"Очки: {engine.Score}", this.Font, Brushes.White, 5, 5);

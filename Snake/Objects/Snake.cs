@@ -57,5 +57,12 @@ namespace Snake.Objects
             Point head = Body[0];
             return head.X < 0 || head.X >= width || head.Y < 0 || head.Y >= height;
         }
+
+        public void Shrink(int cells)
+        {
+            int remove = Math.Min(cells, Math.Max(0, Body.Count - 2));
+            for (int i = 0; i < remove; i++)
+                Body.RemoveAt(Body.Count - 1);
+        }
     }
 }

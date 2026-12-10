@@ -71,9 +71,11 @@
       <DependentUpon>Params.cs</DependentUpon>
     </Compile>
     <Compile Include="GameLogic\Engine.cs" />
+    <Compile Include="GameLogic\Enums.cs" />
+    <Compile Include="GameLogic\FoodSpawn.cs" />
     <Compile Include="GameLogic\Movement.cs" />
     <Compile Include="GameLogic\Sound.cs" />
-    <Compile Include="Objects\Apples.cs" />
+    <Compile Include="Objects\Food.cs" />
     <Compile Include="Objects\Snake.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

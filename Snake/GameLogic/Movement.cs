@@ -14,7 +14,7 @@ namespace Snake.GameLogic
 
         public string Direction => direction;
 
-        public void SetDerection(string newDirection)
+        public void SetDirection(string newDirection)
         {
             if ((newDirection == "Up" && direction != "Down") ||
                (newDirection == "Down" && direction != "Up") ||
