@@ -122,5 +122,14 @@
   <ItemGroup>
     <None Include="Resources\images-_3_-Photoroom.png" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\fon.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\i-_4_-Photoroom.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\i-_4_-Photoroom1.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
