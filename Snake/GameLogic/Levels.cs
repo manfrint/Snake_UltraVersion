@@ -1,0 +1,76 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Snake.GameLogic
+{
+    public static class Levels
+    {
+        public static Level Level1 => new Level
+        {
+            Number = 1,
+            Name = "Классика",
+            Width = 20,
+            Height = 20,
+            RockCount = 5,
+            WallsKill = false,
+            IsMaze = false,
+            TeleportPairs = 0,
+            BaseInterval = 280,
+            FoodProbability = new FoodSpawnProbability
+            {
+                Apple = 70,
+                GoldenApple = 15,
+                Ghost = 5,
+                Freeze = 5,
+                Scissors = 5
+            }
+        };
+
+        public static Level Level2 => new Level
+        {
+            Number = 2,
+            Name = "Стены",
+            Width = 26,
+            Height = 26,
+            RockCount = 30,
+            WallsKill = true,
+            IsMaze = false,
+            TeleportPairs = 0,
+            BaseInterval = 230,
+            FoodProbability = new FoodSpawnProbability
+            {
+                Apple = 70,
+                GoldenApple = 15,
+                Ghost = 5,
+                Freeze = 5,
+                Scissors = 5
+            }
+        };
+
+        public static Level Level3 => new Level
+        {
+            Number = 3,
+            Name = "Лабиринт",
+            Width = 30,
+            Height = 30,
+            RockCount = 0,
+            WallsKill = true,
+            IsMaze = true,
+            TeleportPairs = 2,
+            BaseInterval = 200,
+            FoodProbability = new FoodSpawnProbability
+            {
+                Apple = 70,
+                GoldenApple = 15,
+                Ghost = 5,
+                Freeze = 5,
+                Scissors = 5
+            }
+        };
+
+        public static Level[] All => new[] { Level1, Level2, Level3 };
+    }
+}
