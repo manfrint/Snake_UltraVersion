@@ -76,7 +76,7 @@ namespace Snake.GameLogic
         private void RockGenerator(int numberOfRocks)
         {
             int count = Math.Min(numberOfRocks, width * height - 1);
-            var reserved = new HashSet<Point> { new Point(5, 5) };
+            var reserved = new HashSet<Point> {new Point(5, 5),new Point(6, 5),new Point(7, 5),new Point(8, 5)};
 
             for (int i = 0; i < count; i++)
             {
@@ -89,6 +89,7 @@ namespace Snake.GameLogic
                     if (attempts > width * height * 2) return;
                 }
                 while (Rocks.Contains(rock) || reserved.Contains(rock));
+
                 Rocks.Add(rock);
             }
         }
@@ -129,9 +130,15 @@ namespace Snake.GameLogic
         private void RegenerateFood()
         {
             var occupied = new HashSet<Point>(Rocks);
-            foreach (var b in Snake.Body) occupied.Add(b);
-            foreach (var t in Teleports.Keys) occupied.Add(t);
-            Food.FoodSpawn(width, height, occupied);
+            foreach (var b in Snake.Body)
+            {
+                occupied.Add(b);
+            }
+            foreach (var t in Teleports.Keys)
+            {
+                occupied.Add(t);
+            }
+            Food.FoodSpawn(width, height, occupied, Rocks, Level.WallsKill);
         }
 
         public bool Tick()

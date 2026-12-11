@@ -171,7 +171,22 @@ namespace Snake.Forms
             if (engine == null) return;
 
             var g = e.Graphics;
-            g.Clear(Color.Olive);
+
+            Color frameColor = Color.FromArgb(50, 35, 15);
+            g.Clear(frameColor);
+
+            int fieldWidthPx = level.Width * cell;
+            int fieldHeightPx = level.Height * cell;
+            var fieldRect = new Rectangle(offsetX, offsetY, fieldWidthPx, fieldHeightPx);
+
+            using (var fieldBrush = new SolidBrush(Color.Olive))
+                g.FillRectangle(fieldBrush, fieldRect);
+
+            using (var borderPen = new Pen(Color.FromArgb(30, 20, 5), 6))
+                g.DrawRectangle(borderPen, Rectangle.Inflate(fieldRect, 3, 3));
+
+            using (var innerPen = new Pen(Color.FromArgb(90, 70, 30), 2))
+                g.DrawRectangle(innerPen, Rectangle.Inflate(fieldRect, -1, -1));
 
             g.TranslateTransform(offsetX, offsetY);
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
