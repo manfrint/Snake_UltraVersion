@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -17,11 +18,13 @@ namespace Snake.Forms
     {
         private Engine engine;
         private Timer timer;
+        private Stopwatch gameStopwatch;
+        private double tickAccumulator = 0;
+        private int currentTickInterval = 250;
 
         private int cell = 20;
         private int offsetX = 0;
         private int offsetY = 0;
-
         private readonly Level level;
 
         public GameForm(Level level)
@@ -30,9 +33,15 @@ namespace Snake.Forms
             this.level = level;
             Text = $"Змейка — Уровень {level.Number}: {level.Name}";
         }
+        public GameForm()
+        {
+            InitializeComponent();
+        }
 
         private void GameForm_Load(object sender, EventArgs e)
         {
+            if (level == null) return;
+
             engine = new Engine(level);
 
             FormBorderStyle = FormBorderStyle.Sizable;
@@ -47,9 +56,12 @@ namespace Snake.Forms
 
             Resize += (s, ev) => RecalculateCell();
             RecalculateCell();
+            gameStopwatch = new Stopwatch();
+            currentTickInterval = level.BaseInterval;
 
-            timer = new Timer { Interval = level.BaseInterval };
+            timer = new Timer { Interval = 15 };
             timer.Tick += Timer_Tick;
+            gameStopwatch.Start();
             timer.Start();
         }
 
@@ -71,32 +83,85 @@ namespace Snake.Forms
 
         private void Timer_Tick(object sender, EventArgs e)
         {
-            if (!engine.Tick())
+            double deltaMs = gameStopwatch.Elapsed.TotalMilliseconds;
+            gameStopwatch.Restart();
+
+            tickAccumulator += deltaMs;
+
+            if (deltaMs > 200) tickAccumulator = currentTickInterval;
+
+            if (tickAccumulator >= currentTickInterval)
             {
-                timer.Stop();
-                ShowGameOver();
-                return;
+                tickAccumulator -= currentTickInterval;
+
+                if (tickAccumulator > currentTickInterval)
+                    tickAccumulator = currentTickInterval;
+
+                if (!engine.Tick())
+                {
+                    timer.Stop();
+                    ShowGameOver();
+                    return;
+                }
+                currentTickInterval = (int)(level.BaseInterval * engine.SpeedMultiplier);
+                if (currentTickInterval < 50) currentTickInterval = 50;
+                if (currentTickInterval > 900) currentTickInterval = 900;
             }
-            UpdateTimerInterval();
+
             Invalidate();
         }
 
-        private void UpdateTimerInterval()
+        private void ShowGameOver()
         {
-            int newInterval = (int)(level.BaseInterval * engine.SpeedMultiplier);
-            if (newInterval < 60) newInterval = 60;
-            if (newInterval > 900) newInterval = 900;
-            if (timer.Interval != newInterval) timer.Interval = newInterval;
+            using (var go = new Message(level, engine.Score))
+            {
+                var result = go.ShowDialog(this);
+
+                if (result == DialogResult.Retry)
+                {
+                    RestartGame();
+                }
+                else
+                {
+                    DialogResult = DialogResult.Abort;
+                    Close();
+                }
+            }
+        }
+
+        private void RestartGame()
+        {
+            engine = new Engine(level);
+            tickAccumulator = 0;
+            currentTickInterval = level.BaseInterval;
+            gameStopwatch.Restart();
+            timer.Start();
+            Invalidate();
         }
 
         private void GameForm_KeyDown(object sender, KeyEventArgs e)
         {
+            if (engine == null) return;
+
+            string newDir = null;
             switch (e.KeyCode)
             {
-                case Keys.Up: engine.Snake.Movement.SetDirection("Up"); e.Handled = true; break;
-                case Keys.Down: engine.Snake.Movement.SetDirection("Down"); e.Handled = true; break;
-                case Keys.Left: engine.Snake.Movement.SetDirection("Left"); e.Handled = true; break;
-                case Keys.Right: engine.Snake.Movement.SetDirection("Right"); e.Handled = true; break;
+                case Keys.Up: newDir = "Up"; break;
+                case Keys.Down: newDir = "Down"; break;
+                case Keys.Left: newDir = "Left"; break;
+                case Keys.Right: newDir = "Right"; break;
+            }
+
+            if (newDir != null)
+            {
+                string oldNextDir = engine.Snake.Movement.NextDirection;
+                engine.Snake.Movement.SetDirection(newDir);
+
+                if (engine.Snake.Movement.NextDirection != oldNextDir && tickAccumulator > currentTickInterval * 0.5)
+                {
+                    tickAccumulator = currentTickInterval;
+                }
+                e.Handled = true;
             }
         }
 
@@ -120,6 +185,29 @@ namespace Snake.Forms
 
             DrawFood(g, engine.Food);
 
+            double t = (double)tickAccumulator / currentTickInterval;
+            if (t > 1.0) t = 1.0;
+            if (t < 0) t = 0;
+            DrawSnake(g, t);
+
+            g.ResetTransform();
+            g.InterpolationMode = InterpolationMode.Default;
+            g.PixelOffsetMode = PixelOffsetMode.Default;
+
+            DrawHud(g);
+        }
+
+        private void DrawSnake(Graphics g, double t)
+        {
+            var curr = engine.Snake.Body;
+            var prev = engine.PreviousBody;
+
+            if (prev == null || prev.Count == 0)
+            {
+                prev = curr;
+                t = 1.0;
+            }
+
             Brush bodyBrush = Brushes.ForestGreen;
             SolidBrush ghostBrush = null;
             if (engine.IsGhost)
@@ -127,27 +215,44 @@ namespace Snake.Forms
                 ghostBrush = new SolidBrush(Color.FromArgb(120, 100, 200, 100));
                 bodyBrush = ghostBrush;
             }
+            for (int i = curr.Count - 1; i >= 0; i--)
+            {
+                PointF pos;
+                if (i < prev.Count)
+                    pos = Interpolate(prev[i], curr[i], t);
+                else
+                    pos = new PointF(curr[i].X, curr[i].Y);
 
-            for (int i = engine.Snake.Body.Count - 1; i >= 1; i--)
-            {
-                var p = engine.Snake.Body[i];
-                g.FillRectangle(bodyBrush, p.X * cell, p.Y * cell, cell, cell);
+                var rect = new RectangleF(pos.X * cell, pos.Y * cell, cell, cell);
+
+                if (i == 0)
+                {
+                    if (engine.IsGhost)
+                    {
+                        using (var hb = new SolidBrush(Color.FromArgb(180, 150, 220, 150)))
+                            g.FillRectangle(hb, rect);
+                    }
+                    g.DrawImage(Properties.Resources.Venomancer_mapicon_dota2_gameasset, rect);
+                }
+                else
+                {
+                    g.FillRectangle(bodyBrush, rect);
+                }
             }
+
             if (ghostBrush != null) ghostBrush.Dispose();
-            var head = engine.Snake.Body[0];
-            var headRect = new Rectangle(head.X * cell, head.Y * cell, cell, cell);
-            if (engine.IsGhost)
-            {
-                using (var hb = new SolidBrush(Color.FromArgb(180, 150, 220, 150)))
-                    g.FillRectangle(hb, headRect);
-            }
-            g.DrawImage(Properties.Resources.Venomancer_mapicon_dota2_gameasset, headRect);
-            g.ResetTransform();
-            g.InterpolationMode = InterpolationMode.Default;
-            g.PixelOffsetMode = PixelOffsetMode.Default;
-            DrawHud(g);
         }
 
+        private PointF Interpolate(Point prev, Point curr, double t)
+        {
+            if (Math.Abs(prev.X - curr.X) > 1 || Math.Abs(prev.Y - curr.Y) > 1)
+                return new PointF(curr.X, curr.Y);
+
+            return new PointF(
+                (float)(prev.X + (curr.X - prev.X) * t),
+                (float)(prev.Y + (curr.Y - prev.Y) * t)
+            );
+        }
         private void DrawTeleport(Graphics g, Point tp)
         {
             var rect = new Rectangle(tp.X * cell, tp.Y * cell, cell, cell);
@@ -212,6 +317,7 @@ namespace Snake.Forms
             {
                 g.DrawString($"Ур.{level.Number}  Очки: {engine.Score}",
                              font, Brushes.White, 8, 8);
+
                 int x = ClientSize.Width - (int)g.MeasureString("Ускорение: 5с", font).Width - 10;
                 int y = 8;
 
@@ -230,36 +336,6 @@ namespace Snake.Forms
                     g.DrawString($"Заморозка: {engine.FreezeSecondsLeft}с", font, Brushes.LightBlue, x, y);
                 }
             }
-        }
-        private void ShowGameOver()
-        {
-            using (var go = new Message(level, engine.Score))
-            {
-                var result = go.ShowDialog(this);
-
-                if (result == DialogResult.Retry)
-                {
-                    RestartGame();
-                }
-                else if (result == DialogResult.Abort)
-                {
-                    DialogResult = DialogResult.Abort;
-                    Close();
-                }
-                else
-                {
-                    DialogResult = DialogResult.Abort;
-                    Close();
-                }
-            }
-        }
-
-        private void RestartGame()
-        {
-            engine = new Engine(level);
-            timer.Interval = level.BaseInterval;
-            timer.Start();
-            Invalidate();
         }
     }
 }

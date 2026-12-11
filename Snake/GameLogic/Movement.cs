@@ -9,6 +9,7 @@ namespace Snake.GameLogic
 {
     public class Movement
     {
+        public string NextDirection => nextDirection;
         private string direction = "Right";
         private string nextDirection = "Right";
 

@@ -9,6 +9,7 @@ namespace Snake.GameLogic
 {
     public class Engine
     {
+        public List<Point> PreviousBody { get; private set; }
         public Snake1 Snake { get; private set; }
         public Food Food { get; private set; }
         public HashSet<Point> Rocks { get; private set; } = new HashSet<Point>();
@@ -135,6 +136,7 @@ namespace Snake.GameLogic
 
         public bool Tick()
         {
+            PreviousBody = new List<Point>(Snake.Body);
             stopwatch.Stop();
             double deltaSeconds = stopwatch.Elapsed.TotalSeconds;
             stopwatch.Restart();
