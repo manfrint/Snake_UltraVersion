@@ -74,7 +74,7 @@ namespace Snake.Forms
             if (!engine.Tick())
             {
                 timer.Stop();
-                MessageBox.Show($"Game Over\nОчки: {engine.Score}", "Конец игры");
+                ShowGameOver();
                 return;
             }
             UpdateTimerInterval();
@@ -112,18 +112,14 @@ namespace Snake.Forms
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
             g.PixelOffsetMode = PixelOffsetMode.Half;
 
-            // камни
             foreach (var rock in engine.Rocks)
                 g.FillRectangle(Brushes.DimGray, rock.X * cell, rock.Y * cell, cell, cell);
 
-            // телепорты
             foreach (var tp in engine.Teleports.Keys)
                 DrawTeleport(g, tp);
 
-            // еда
             DrawFood(g, engine.Food);
 
-            // тело змейки
             Brush bodyBrush = Brushes.ForestGreen;
             SolidBrush ghostBrush = null;
             if (engine.IsGhost)
@@ -138,8 +134,6 @@ namespace Snake.Forms
                 g.FillRectangle(bodyBrush, p.X * cell, p.Y * cell, cell, cell);
             }
             if (ghostBrush != null) ghostBrush.Dispose();
-
-            // голова
             var head = engine.Snake.Body[0];
             var headRect = new Rectangle(head.X * cell, head.Y * cell, cell, cell);
             if (engine.IsGhost)
@@ -148,12 +142,9 @@ namespace Snake.Forms
                     g.FillRectangle(hb, headRect);
             }
             g.DrawImage(Properties.Resources.Venomancer_mapicon_dota2_gameasset, headRect);
-
-            // HUD — без сдвига
             g.ResetTransform();
             g.InterpolationMode = InterpolationMode.Default;
             g.PixelOffsetMode = PixelOffsetMode.Default;
-
             DrawHud(g);
         }
 
@@ -238,6 +229,36 @@ namespace Snake.Forms
                 if (engine.IsFrozen)
                     g.DrawString($"Заморозка: {engine.FreezeTicksLeft}", font, Brushes.LightBlue, x, y);
             }
+        }
+        private void ShowGameOver()
+        {
+            using (var go = new Message(level, engine.Score))
+            {
+                var result = go.ShowDialog(this);
+
+                if (result == DialogResult.Retry)
+                {
+                    RestartGame();
+                }
+                else if (result == DialogResult.Abort)
+                {
+                    DialogResult = DialogResult.Abort;
+                    Close();
+                }
+                else
+                {
+                    DialogResult = DialogResult.Abort;
+                    Close();
+                }
+            }
+        }
+
+        private void RestartGame()
+        {
+            engine = new Engine(level);
+            timer.Interval = level.BaseInterval;
+            timer.Start();
+            Invalidate();
         }
     }
 }

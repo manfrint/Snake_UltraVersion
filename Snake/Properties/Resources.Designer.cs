@@ -113,9 +113,30 @@ namespace Snake.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap images {
+            get {
+                object obj = ResourceManager.GetObject("images", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap images__3__Photoroom {
             get {
                 object obj = ResourceManager.GetObject("images-_3_-Photoroom", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap png_transparent_computer_icons_repeat_sign_refresh_text_desktop_wallpaper_sign_Photoroom {
+            get {
+                object obj = ResourceManager.GetObject("png-transparent-computer-icons-repeat-sign-refresh-text-desktop-wallpaper-sign-Ph" +
+                        "otoroom", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

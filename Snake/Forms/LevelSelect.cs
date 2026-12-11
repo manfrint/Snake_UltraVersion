@@ -36,7 +36,14 @@ namespace Snake.Forms
             Hide();
             using (var game = new GameForm(level))
             {
-                game.ShowDialog();
+                var result = game.ShowDialog(this);
+
+                if (result == DialogResult.Abort)
+                {
+                    DialogResult = DialogResult.Abort;
+                    Close();
+                    return;
+                }
             }
             Show();
         }

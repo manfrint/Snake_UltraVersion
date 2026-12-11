@@ -54,7 +54,7 @@ namespace Snake.GameLogic
         {
             Number = 3,
             Name = "Лабиринт",
-            Width = 30,
+            Width = 40,
             Height = 30,
             RockCount = 0,
             WallsKill = true,
