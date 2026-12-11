@@ -212,22 +212,23 @@ namespace Snake.Forms
             {
                 g.DrawString($"Ур.{level.Number}  Очки: {engine.Score}",
                              font, Brushes.White, 8, 8);
-
-                int x = ClientSize.Width - (int)g.MeasureString("Ускорение: 99", font).Width - 10;
+                int x = ClientSize.Width - (int)g.MeasureString("Ускорение: 5с", font).Width - 10;
                 int y = 8;
 
                 if (engine.IsSpeedBoosted)
                 {
-                    g.DrawString($"Ускорение: {engine.SpeedBoostTicksLeft}", font, Brushes.Gold, x, y);
+                    g.DrawString($"Ускорение: {engine.SpeedBoostSecondsLeft}с", font, Brushes.Gold, x, y);
                     y += (int)font.GetHeight() + 2;
                 }
                 if (engine.IsGhost)
                 {
-                    g.DrawString($"Призрак: {engine.GhostTicksLeft}", font, Brushes.LightCyan, x, y);
+                    g.DrawString($"Призрак: {engine.GhostSecondsLeft}с", font, Brushes.LightCyan, x, y);
                     y += (int)font.GetHeight() + 2;
                 }
                 if (engine.IsFrozen)
-                    g.DrawString($"Заморозка: {engine.FreezeTicksLeft}", font, Brushes.LightBlue, x, y);
+                {
+                    g.DrawString($"Заморозка: {engine.FreezeSecondsLeft}с", font, Brushes.LightBlue, x, y);
+                }
             }
         }
         private void ShowGameOver()

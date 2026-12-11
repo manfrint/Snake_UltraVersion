@@ -1,6 +1,7 @@
 ﻿using Snake.Objects;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 
@@ -12,57 +13,23 @@ namespace Snake.GameLogic
         public Food Food { get; private set; }
         public HashSet<Point> Rocks { get; private set; } = new HashSet<Point>();
         public Dictionary<Point, Point> Teleports { get; private set; } = new Dictionary<Point, Point>();
+        public int Score { get; private set; }
         public Level Level { get; private set; }
 
-        public int Score { get; private set; }
+        public const double GhostDurationSeconds = 5.0;
+        public const double FreezeDurationSeconds = 5.0;
+        public const double SpeedBoostDurationSeconds = 5.0;
 
-        public const int GhostDurationTicks = 20;
-        public const int FreezeDurationTicks = 20;
-        public const int SpeedBoostDurationTicks = 20;
+        private double ghostSecondsLeft;
+        private double freezeSecondsLeft;
+        private double speedBoostSecondsLeft;
 
-        private int ghostTicksLeft;
-        private int freezeTicksLeft;
-        private int speedBoostTicksLeft;
-
-        public bool IsGhost => ghostTicksLeft > 0;
-        public bool IsFrozen => freezeTicksLeft > 0;
-        public bool IsSpeedBoosted => speedBoostTicksLeft > 0;
-
-        public int GhostTicksLeft => ghostTicksLeft;
-        public int FreezeTicksLeft => freezeTicksLeft;
-        public int SpeedBoostTicksLeft => speedBoostTicksLeft;
-
-        private int width;
-        private int height;
-        private readonly Random random = new Random();
-        private readonly FoodSpawnProbability foodProbability;
-
-        public Engine(Level level, Random random = null)
-        {
-
-            Level = level;
-            width = level.Width;
-            height = level.Height;
-            this.random = random ?? new Random();
-            foodProbability = level.FoodProbability ?? new FoodSpawnProbability();
-
-            if (level.IsMaze)
-            {
-                GenerateMaze();
-            }
-            else
-                RockGenerator(level.RockCount);
-
-            if (level.TeleportPairs > 0)
-            {
-                GenerateTeleports(level.TeleportPairs);
-            }
-                
-
-            Snake = new Snake1(5, 5, height, width);
-            Food = new Food(foodProbability, this.random);
-            FoodGenerator();
-        }
+        public bool IsGhost => ghostSecondsLeft > 0;
+        public bool IsFrozen => freezeSecondsLeft > 0;
+        public bool IsSpeedBoosted => speedBoostSecondsLeft > 0;
+        public int GhostSecondsLeft => (int)Math.Ceiling(ghostSecondsLeft);
+        public int FreezeSecondsLeft => (int)Math.Ceiling(freezeSecondsLeft);
+        public int SpeedBoostSecondsLeft => (int)Math.Ceiling(speedBoostSecondsLeft);
 
         public double SpeedMultiplier
         {
@@ -74,6 +41,37 @@ namespace Snake.GameLogic
                 return m;
             }
         }
+
+        private readonly int width;
+        private readonly int height;
+        private readonly Random random;
+        private readonly FoodSpawnProbability foodProbability;
+        private readonly Stopwatch stopwatch;
+
+        public Engine(Level level, Random random = null)
+        {
+            Level = level;
+            width = level.Width;
+            height = level.Height;
+            this.random = random ?? new Random();
+            foodProbability = level.FoodProbability ?? new FoodSpawnProbability();
+
+            stopwatch = new Stopwatch();
+            stopwatch.Start();
+
+            if (level.IsMaze)
+                GenerateMaze();
+            else
+                RockGenerator(level.RockCount);
+
+            if (level.TeleportPairs > 0)
+                GenerateTeleports(level.TeleportPairs);
+
+            Snake = new Snake1(5, 5, height, width);
+            Food = new Food(foodProbability, this.random);
+            RegenerateFood();
+        }
+
         private void RockGenerator(int numberOfRocks)
         {
             int count = Math.Min(numberOfRocks, width * height - 1);
@@ -93,6 +91,7 @@ namespace Snake.GameLogic
                 Rocks.Add(rock);
             }
         }
+
         private void GenerateMaze()
         {
             for (int wx = 5; wx < width - 2; wx += 5)
@@ -100,18 +99,13 @@ namespace Snake.GameLogic
                 int gapY = 3 + ((wx * 7) % Math.Max(1, height - 8));
                 for (int y = 2; y < height - 2; y++)
                 {
-                    if (y == gapY || y == gapY + 1 || y == gapY + 2)
-                    {
-                        continue;
-                    }
-                    if (wx >= 2 && wx <= 8 && y >= 2 && y <= 8)
-                    {
-                        continue;
-                    }
+                    if (y == gapY || y == gapY + 1 || y == gapY + 2) continue;
+                    if (wx >= 2 && wx <= 8 && y >= 2 && y <= 8) continue;
                     Rocks.Add(new Point(wx, y));
                 }
             }
         }
+
         private void GenerateTeleports(int pairs)
         {
             var candidates = new List<(Point, Point)>
@@ -124,30 +118,28 @@ namespace Snake.GameLogic
             for (int i = 0; i < pairs && i < candidates.Count; i++)
             {
                 var (a, b) = candidates[i];
-                if (Rocks.Contains(a) || Rocks.Contains(b) || a == b)
-                {
-                    continue;
-                }
-                if (Teleports.ContainsKey(a) || Teleports.ContainsKey(b))
-                {
-                    continue;
-                }
+                if (Rocks.Contains(a) || Rocks.Contains(b) || a == b) continue;
+                if (Teleports.ContainsKey(a) || Teleports.ContainsKey(b)) continue;
                 Teleports[a] = b;
                 Teleports[b] = a;
             }
         }
-        private void FoodGenerator()
+
+        private void RegenerateFood()
         {
             var occupied = new HashSet<Point>(Rocks);
-            foreach (var b in Snake.Body)
-            {
-                occupied.Add(b);
-            }
+            foreach (var b in Snake.Body) occupied.Add(b);
+            foreach (var t in Teleports.Keys) occupied.Add(t);
             Food.FoodSpawn(width, height, occupied);
         }
 
         public bool Tick()
         {
+            stopwatch.Stop();
+            double deltaSeconds = stopwatch.Elapsed.TotalSeconds;
+            stopwatch.Restart();
+            if (deltaSeconds > 1.0) deltaSeconds = 1.0;
+
             bool ateFood = Snake.Body[0] == Food.Position;
             FoodType eatenType = Food.Type;
 
@@ -162,7 +154,7 @@ namespace Snake.GameLogic
             if (ateFood)
             {
                 ApplyFoodEffect(eatenType);
-                FoodGenerator();
+                RegenerateFood();
             }
 
             bool wallHit = Level.WallsKill && Snake.WallCollision();
@@ -178,9 +170,10 @@ namespace Snake.GameLogic
             if (wallHit || selfHit || rockHit)
                 return false;
 
-            DecrementEffects();
+            DecrementEffects(deltaSeconds);
             return true;
         }
+
         private void ApplyFoodEffect(FoodType type)
         {
             switch (type)
@@ -189,16 +182,16 @@ namespace Snake.GameLogic
                     Score += 1;
                     break;
                 case FoodType.GoldenApple:
-                    Score += 2;
-                    speedBoostTicksLeft = SpeedBoostDurationTicks;
+                    Score += 5;
+                    speedBoostSecondsLeft = SpeedBoostDurationSeconds;
                     break;
                 case FoodType.Ghost:
                     Score += 1;
-                    ghostTicksLeft = GhostDurationTicks;
+                    ghostSecondsLeft = GhostDurationSeconds;
                     break;
                 case FoodType.Freeze:
                     Score += 1;
-                    freezeTicksLeft = FreezeDurationTicks;
+                    freezeSecondsLeft = FreezeDurationSeconds;
                     break;
                 case FoodType.Scissors:
                     Score += 1;
@@ -206,19 +199,31 @@ namespace Snake.GameLogic
                     break;
             }
         }
-        private void DecrementEffects()
+
+        private void DecrementEffects(double deltaSeconds)
         {
-            if (ghostTicksLeft > 0)
+            if (ghostSecondsLeft > 0)
             {
-                ghostTicksLeft--;   
-                if (ghostTicksLeft == 0 &&
-                    (Rocks.Contains(Snake.Body[0]) || Snake.SelfCollision()))
+                ghostSecondsLeft -= deltaSeconds;
+                if (ghostSecondsLeft <= 0)
                 {
-                    ghostTicksLeft = 1;
+                    ghostSecondsLeft = 0;
+                    if (Rocks.Contains(Snake.Body[0]) || Snake.SelfCollision())
+                    {
+                        ghostSecondsLeft = 0.1;
+                    }
                 }
             }
-            if (freezeTicksLeft > 0) freezeTicksLeft--;
-            if (speedBoostTicksLeft > 0) speedBoostTicksLeft--;
+            if (freezeSecondsLeft > 0)
+            {
+                freezeSecondsLeft -= deltaSeconds;
+                if (freezeSecondsLeft < 0) freezeSecondsLeft = 0;
+            }
+            if (speedBoostSecondsLeft > 0)
+            {
+                speedBoostSecondsLeft -= deltaSeconds;
+                if (speedBoostSecondsLeft < 0) speedBoostSecondsLeft = 0;
+            }
         }
     }
 }
