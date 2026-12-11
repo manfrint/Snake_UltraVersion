@@ -27,10 +27,23 @@ namespace Snake.Forms
         private int offsetY = 0;
         private readonly Level level;
 
-        public GameForm(Level level)
+        public GameForm(Level baseLevel)
         {
             InitializeComponent();
-            this.level = level;
+            level = new Level
+            {
+                Number = baseLevel.Number,
+                Name = baseLevel.Name,
+                Width = GameSettings.GridSize,
+                Height = GameSettings.GridSize,
+                BaseInterval = GameSettings.BaseSpeedMs,
+                WallsKill = GameSettings.WallsKill,
+                RockCount = baseLevel.RockCount,
+                IsMaze = baseLevel.IsMaze,
+                TeleportPairs = baseLevel.TeleportPairs,
+                FoodProbability = baseLevel.FoodProbability
+            };
+
             Text = $"Змейка — Уровень {level.Number}: {level.Name}";
         }
         public GameForm()
@@ -103,9 +116,12 @@ namespace Snake.Forms
                     ShowGameOver();
                     return;
                 }
-                currentTickInterval = (int)(level.BaseInterval * engine.SpeedMultiplier);
+                double baseAcceleration = Math.Pow(GameSettings.AccelerationCoefficient, engine.Score);
+                double finalInterval = level.BaseInterval * baseAcceleration * engine.SpeedMultiplier;
+
+                currentTickInterval = (int)finalInterval;
                 if (currentTickInterval < 50) currentTickInterval = 50;
-                if (currentTickInterval > 900) currentTickInterval = 900;
+                if (currentTickInterval > 1000) currentTickInterval = 1000;
             }
 
             Invalidate();
@@ -133,7 +149,7 @@ namespace Snake.Forms
         {
             engine = new Engine(level);
             tickAccumulator = 0;
-            currentTickInterval = level.BaseInterval;
+            currentTickInterval = GameSettings.BaseSpeedMs;
             gameStopwatch.Restart();
             timer.Start();
             Invalidate();

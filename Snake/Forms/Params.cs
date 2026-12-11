@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Snake.GameLogic;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -7,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Snake.GameLogic;
 
 namespace Snake.Forms
 {
@@ -19,6 +21,23 @@ namespace Snake.Forms
 
         private void button1_Click(object sender, EventArgs e)
         {
+            this.Close();
+        }
+
+        private void Params_Load(object sender, EventArgs e)
+        {
+            numSpeed.Value = GameSettings.BaseSpeedMs;
+            numAcceleration.Value = (decimal)GameSettings.AccelerationCoefficient;
+            numGridSize.Value = GameSettings.GridSize;
+            chkWallsKill.Checked = GameSettings.WallsKill;
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            GameSettings.BaseSpeedMs = (int)numSpeed.Value;
+            GameSettings.AccelerationCoefficient = (double)numAcceleration.Value;
+            GameSettings.GridSize = (int)numGridSize.Value;
+            GameSettings.WallsKill = chkWallsKill.Checked;
             this.Close();
         }
     }

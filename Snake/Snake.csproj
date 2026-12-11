@@ -79,6 +79,7 @@
     <Compile Include="GameLogic\Engine.cs" />
     <Compile Include="GameLogic\Enums.cs" />
     <Compile Include="GameLogic\FoodSpawn.cs" />
+    <Compile Include="GameLogic\GameSettings.cs" />
     <Compile Include="GameLogic\Level.cs" />
     <Compile Include="GameLogic\Levels.cs" />
     <Compile Include="GameLogic\Movement.cs" />
