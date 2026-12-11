@@ -57,7 +57,7 @@ namespace Snake.GameLogic
             Width = 40,
             Height = 30,
             RockCount = 0,
-            WallsKill = true,
+            WallsKill = false,
             IsMaze = true,
             TeleportPairs = 2,
             BaseInterval = 110,

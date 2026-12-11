@@ -96,6 +96,25 @@ namespace Snake.GameLogic
 
         private void GenerateMaze()
         {
+            int cx = width / 2;
+            int cy = height / 2;
+            for (int x = 0; x < width; x++)
+            {
+                if (Math.Abs(x - cx) > 2)
+                {
+                    Rocks.Add(new Point(x, 0));
+                    Rocks.Add(new Point(x, height - 1));
+                }
+            }
+
+            for (int y = 0; y < height; y++)
+            {
+                if (Math.Abs(y - cy) > 2)
+                {
+                    Rocks.Add(new Point(0, y));
+                    Rocks.Add(new Point(width - 1, y));
+                }
+            }
             for (int wx = 5; wx < width - 2; wx += 5)
             {
                 int gapY = 3 + ((wx * 7) % Math.Max(1, height - 8));
@@ -103,6 +122,7 @@ namespace Snake.GameLogic
                 {
                     if (y == gapY || y == gapY + 1 || y == gapY + 2) continue;
                     if (wx >= 2 && wx <= 8 && y >= 2 && y <= 8) continue;
+
                     Rocks.Add(new Point(wx, y));
                 }
             }
