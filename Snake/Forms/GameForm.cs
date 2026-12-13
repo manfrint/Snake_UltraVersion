@@ -41,7 +41,8 @@ namespace Snake.Forms
                 RockCount = baseLevel.RockCount,
                 IsMaze = baseLevel.IsMaze,
                 TeleportPairs = baseLevel.TeleportPairs,
-                FoodProbability = baseLevel.FoodProbability
+                FoodProbability = baseLevel.FoodProbability,
+                TargetScore = baseLevel.TargetScore
             };
 
             Text = $"Змейка — Уровень {level.Number}: {level.Name}";
@@ -107,7 +108,6 @@ namespace Snake.Forms
             gameStopwatch.Restart();
 
             if (deltaMs > 100) deltaMs = 100;
-
             tickAccumulator += deltaMs;
 
             if (tickAccumulator >= currentTickInterval)
@@ -118,8 +118,17 @@ namespace Snake.Forms
                 if (!engine.Tick())
                 {
                     timer.Stop();
-                    SoundManager.PlayGameOverSound();
-                    ShowGameOver();
+
+                    if (engine.IsVictory)
+                    {
+                        SoundManager.PlayVictorySound();
+                    }
+                    else
+                    {
+                        SoundManager.PlayGameOverSound();
+                    }
+
+                    ShowGameOver(engine.IsVictory);
                     return;
                 }
 
@@ -131,9 +140,9 @@ namespace Snake.Forms
             Invalidate();
         }
 
-        private void ShowGameOver()
+        private void ShowGameOver(bool isVictory)
         {
-            using (var go = new Message(level, engine.Score))
+            using (var go = new Message(level, engine.Score, isVictory))
             {
                 var result = go.ShowDialog(this);
 
@@ -184,7 +193,7 @@ namespace Snake.Forms
                 e.Handled = true;
             }
         }
-
+       
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);

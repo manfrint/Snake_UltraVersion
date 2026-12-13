@@ -19,6 +19,7 @@ namespace Snake.GameLogic
             IsMaze = false,
             TeleportPairs = 0,
             BaseInterval = 160,
+            TargetScore = 5,
             FoodProbability = new FoodSpawnProbability
             {
                 Apple = 70,
@@ -40,6 +41,7 @@ namespace Snake.GameLogic
             IsMaze = false,
             TeleportPairs = 0,
             BaseInterval = 130,
+            TargetScore = 35,
             FoodProbability = new FoodSpawnProbability
             {
                 Apple = 70,
@@ -61,6 +63,7 @@ namespace Snake.GameLogic
             IsMaze = true,
             TeleportPairs = 2,
             BaseInterval = 110,
+            TargetScore = 50,
             FoodProbability = new FoodSpawnProbability
             {
                 Apple = 70,

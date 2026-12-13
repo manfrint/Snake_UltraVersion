@@ -69,6 +69,14 @@ namespace Snake
             }
             catch { }
         }
+        public static void PlayVictorySound()
+        {
+            try
+            {
+                new SoundPlayer(Properties.Resources.victory).Play();
+            }
+            catch { }
+        }
 
         public static void UpdateVolumes()
         {

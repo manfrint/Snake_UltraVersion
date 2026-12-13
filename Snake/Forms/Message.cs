@@ -17,19 +17,21 @@ namespace Snake.Forms
         {
             InitializeComponent();
         }
-        public Message(Level level, int score)
+         public Message(Level level, int score, bool isVictory)
         {
             InitializeComponent();
 
-            label1.Text = "Игра окончена";
-            label2.Text = $"Уровень {level.Number}: {level.Name}";
-            label3.Text = $"Ваш счёт: {score}";
+            if (isVictory)
+            {
+                label1.Text = "ПОБЕДА!";
+            }
+            else
+            {
+                label1.Text = "Игра окончена";
+            }
 
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            StartPosition = FormStartPosition.CenterParent;
-            ShowInTaskbar = false;
+            label2.Text = $"Уровень {level.Number}: {level.Name}";
+            label3.Text = $"Ваш счёт: {score} / {level.TargetScore}";
         }
 
         private void button2_Click_1(object sender, EventArgs e)

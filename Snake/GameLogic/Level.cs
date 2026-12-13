@@ -24,5 +24,7 @@ namespace Snake.GameLogic
         public FoodSpawnProbability FoodProbability { get; set; } = new FoodSpawnProbability();
 
         public int BaseInterval { get; set; } = 250;
+
+        public int TargetScore { get; set; } = 10;
     }
 }

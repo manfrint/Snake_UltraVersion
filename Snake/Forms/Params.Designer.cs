@@ -59,9 +59,9 @@
             this.button1.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(47)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
             this.button1.FlatAppearance.BorderSize = 0;
             this.button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button1.Location = new System.Drawing.Point(358, 530);
+            this.button1.Location = new System.Drawing.Point(350, 391);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(90, 87);
+            this.button1.Size = new System.Drawing.Size(95, 87);
             this.button1.TabIndex = 0;
             this.button1.UseVisualStyleBackColor = false;
             this.button1.Click += new System.EventHandler(this.button1_Click);
@@ -202,7 +202,7 @@
             this.button2.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(47)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
             this.button2.FlatAppearance.BorderSize = 0;
             this.button2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button2.Location = new System.Drawing.Point(465, 540);
+            this.button2.Location = new System.Drawing.Point(451, 391);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(90, 87);
             this.button2.TabIndex = 6;
@@ -287,7 +287,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(98)))), ((int)(((byte)(138)))), ((int)(((byte)(15)))));
             this.BackgroundImage = global::Snake.Properties.Resources.fon;
-            this.ClientSize = new System.Drawing.Size(553, 654);
+            this.ClientSize = new System.Drawing.Size(553, 490);
             this.Controls.Add(this.chkWallsKill);
             this.Controls.Add(this.button2);
             this.Controls.Add(this.numSfxVolume);

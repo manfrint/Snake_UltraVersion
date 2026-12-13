@@ -17,6 +17,8 @@ namespace Snake.GameLogic
         public int Score { get; private set; }
         public Level Level { get; private set; }
 
+        public bool IsVictory { get; private set; } = false;
+
         public const double GhostDurationSeconds = 5.0;
         public const double FreezeDurationSeconds = 5.0;
         public const double SpeedBoostDurationSeconds = 5.0;
@@ -199,6 +201,11 @@ namespace Snake.GameLogic
                 SoundManager.PlayEatSound();
                 ApplyFoodEffect(eatenType);
                 RegenerateFood();
+                if (Score >= Level.TargetScore)
+                {
+                    IsVictory = true;
+                    return false;
+                }
             }
 
             DecrementEffects(deltaSeconds);
