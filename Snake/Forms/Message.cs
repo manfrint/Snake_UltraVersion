@@ -17,6 +17,12 @@ namespace Snake.Forms
         {
             InitializeComponent();
         }
+        /// <summary>
+        /// выводит результат игры
+        /// </summary>
+        /// <param name="level"></param>
+        /// <param name="score"></param>
+        /// <param name="isVictory"></param>
          public Message(Level level, int score, bool isVictory)
         {
             InitializeComponent();

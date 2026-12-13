@@ -14,7 +14,10 @@ namespace Snake.GameLogic
         private string nextDirection = "Right";
 
         public string Direction => direction;
-
+        /// <summary>
+        /// обновление направления движения
+        /// </summary>
+        /// <param name="newDirection"></param>
         public void SetDirection(string newDirection)
         {
             if ((newDirection == "Up" && direction != "Down") ||
@@ -25,12 +28,18 @@ namespace Snake.GameLogic
                 nextDirection = newDirection;
             }
         }
-
+        /// <summary>
+        /// обновление
+        /// </summary>
         public void Update()
         {
             direction = nextDirection;
         }
-
+        /// <summary>
+        /// метод получающий направление движения
+        /// </summary>
+        /// <param name="currentHead"></param>
+        /// <returns></returns>
         public Point GetNextPosition(Point currentHead)
         {
             switch (direction)

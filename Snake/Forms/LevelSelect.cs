@@ -30,7 +30,10 @@ namespace Snake.Forms
 
         private void button4_Click(object sender, EventArgs e) => StartLevel(Levels.Level3);
 
-
+        /// <summary>
+        /// метод начинающий уровень
+        /// </summary>
+        /// <param name="level"></param>
         private void StartLevel(Level level)
         {
             Hide();

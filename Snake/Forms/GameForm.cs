@@ -26,7 +26,10 @@ namespace Snake.Forms
         private int offsetX = 0;
         private int offsetY = 0;
         private readonly Level level;
-
+        /// <summary>
+        /// загрузка параметров уровней
+        /// </summary>
+        /// <param name="baseLevel"></param>
         public GameForm(Level baseLevel)
         {
             InitializeComponent();
@@ -47,11 +50,11 @@ namespace Snake.Forms
 
             Text = $"Змейка — Уровень {level.Number}: {level.Name}";
         }
-        public GameForm()
-        {
-            InitializeComponent();
-        }
-
+        /// <summary>
+        /// загрузка игровой формы
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void GameForm_Load(object sender, EventArgs e)
         {
             if (level == null) return;
@@ -83,7 +86,9 @@ namespace Snake.Forms
             gameStopwatch.Start();
             timer.Start();
         }
-
+        /// <summary>
+        /// пересчитывает границы для полноэкранного режима
+        /// </summary>
         private void RecalculateCell()
         {
             if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
@@ -99,7 +104,11 @@ namespace Snake.Forms
 
             Invalidate();
         }
-
+        /// <summary>
+        /// таймер
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Timer_Tick(object sender, EventArgs e)
         {
             if (IsDisposed) return;
@@ -132,14 +141,18 @@ namespace Snake.Forms
                     return;
                 }
 
-                currentTickInterval = (int)(level.BaseInterval * engine.SpeedMultiplier);
+                double progressiveSpeed = Math.Pow(0.98, engine.Score);
+                currentTickInterval = (int)(level.BaseInterval * progressiveSpeed * engine.SpeedMultiplier);
                 if (currentTickInterval < 50) currentTickInterval = 50;
                 if (currentTickInterval > 900) currentTickInterval = 900;
             }
 
             Invalidate();
         }
-
+        /// <summary>
+        /// метод показывает форму окончания игры
+        /// </summary>
+        /// <param name="isVictory"></param>
         private void ShowGameOver(bool isVictory)
         {
             using (var go = new Message(level, engine.Score, isVictory))
@@ -157,7 +170,9 @@ namespace Snake.Forms
                 }
             }
         }
-
+        /// <summary>
+        /// перезапуск игры
+        /// </summary>
         private void RestartGame()
         {
             engine = new Engine(level);
@@ -167,7 +182,11 @@ namespace Snake.Forms
             timer.Start();
             Invalidate();
         }
-
+        /// <summary>
+        /// обработчик нажатия на клавиши
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void GameForm_KeyDown(object sender, KeyEventArgs e)
         {
             if (engine == null) return;
@@ -193,7 +212,10 @@ namespace Snake.Forms
                 e.Handled = true;
             }
         }
-       
+       /// <summary>
+       /// отрисовывает все объекты
+       /// </summary>
+       /// <param name="e"></param>
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -245,7 +267,11 @@ namespace Snake.Forms
 
             DrawHud(g);
         }
-
+        /// <summary>
+        /// отрисовывает змейку
+        /// </summary>
+        /// <param name="g"></param>
+        /// <param name="t"></param>
         private void DrawSnake(Graphics g, double t)
         {
             var curr = engine.Snake.Body;
@@ -292,7 +318,13 @@ namespace Snake.Forms
             if (ghostBrush != null) ghostBrush.Dispose();
             else bodyBrush.Dispose();
         }
-
+        /// <summary>
+        /// интерполяция
+        /// </summary>
+        /// <param name="prev"></param>
+        /// <param name="curr"></param>
+        /// <param name="t"></param>
+        /// <returns></returns>
         private PointF Interpolate(Point prev, Point curr, double t)
         {
             if (Math.Abs(prev.X - curr.X) > 1 || Math.Abs(prev.Y - curr.Y) > 1)
@@ -303,6 +335,11 @@ namespace Snake.Forms
                 (float)(prev.Y + (curr.Y - prev.Y) * t)
             );
         }
+        /// <summary>
+        /// отрисовывает телепорты
+        /// </summary>
+        /// <param name="g"></param>
+        /// <param name="tp"></param>
         private void DrawTeleport(Graphics g, Point tp)
         {
             var rect = new Rectangle(tp.X * cell, tp.Y * cell, cell, cell);
@@ -318,7 +355,11 @@ namespace Snake.Forms
                     rect.Y + (cell - size.Height) / 2);
             }
         }
-
+        /// <summary>
+        /// отрисовывает еду
+        /// </summary>
+        /// <param name="g"></param>
+        /// <param name="food"></param>
         private void DrawFood(Graphics g, Food food)
         {
             var p = food.Position;
@@ -343,7 +384,10 @@ namespace Snake.Forms
                     break;
             }
         }
-
+        /// <summary>
+        /// отрисовка Hud
+        /// </summary>
+        /// <param name="g"></param>
         private void DrawHud(Graphics g)
         {
             float fontSize = Math.Max(10f, Math.Min(28f, cell * 0.45f));
@@ -371,6 +415,10 @@ namespace Snake.Forms
                 }
             }
         }
+        /// <summary>
+        /// выключает музыку и прекращает работу таймера
+        /// </summary>
+        /// <param name="e"></param>
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);

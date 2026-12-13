@@ -33,9 +33,11 @@ namespace Snake.GameLogic
         public int GhostSecondsLeft => (int)Math.Ceiling(ghostSecondsLeft);
         public int FreezeSecondsLeft => (int)Math.Ceiling(freezeSecondsLeft);
         public int SpeedBoostSecondsLeft => (int)Math.Ceiling(speedBoostSecondsLeft);
-
+        /// <summary>
+        /// метод изменяющий скорость
+        /// </summary>
         public double SpeedMultiplier
-        {
+        {   
             get
             {
                 double m = 1.0;
@@ -50,7 +52,11 @@ namespace Snake.GameLogic
         private readonly Random random;
         private readonly FoodSpawnProbability foodProbability;
         private readonly Stopwatch stopwatch;
-
+        /// <summary>
+        /// движок игры
+        /// </summary>
+        /// <param name="level"></param>
+        /// <param name="random"></param>
         public Engine(Level level, Random random = null)
         {
             Level = level;
@@ -74,7 +80,10 @@ namespace Snake.GameLogic
             Food = new Food(foodProbability, this.random);
             RegenerateFood();
         }
-
+        /// <summary>
+        /// генератор камней
+        /// </summary>
+        /// <param name="numberOfRocks"></param>
         private void RockGenerator(int numberOfRocks)
         {
             int count = Math.Min(numberOfRocks, width * height - 1);
@@ -95,7 +104,9 @@ namespace Snake.GameLogic
                 Rocks.Add(rock);
             }
         }
-
+        /// <summary>
+        /// генерация лабиринта
+        /// </summary>
         private void GenerateMaze()
         {
             int cx = width / 2;
@@ -129,7 +140,10 @@ namespace Snake.GameLogic
                 }
             }
         }
-
+        /// <summary>
+        /// генерация телепортов
+        /// </summary>
+        /// <param name="pairs"></param>
         private void GenerateTeleports(int pairs)
         {
             var candidates = new List<(Point, Point)>
@@ -148,7 +162,9 @@ namespace Snake.GameLogic
                 Teleports[b] = a;
             }
         }
-
+        /// <summary>
+        /// респавн еды
+        /// </summary>
         private void RegenerateFood()
         {
             var occupied = new HashSet<Point>(Rocks);
@@ -162,7 +178,10 @@ namespace Snake.GameLogic
             }
             Food.FoodSpawn(width, height, occupied, Rocks, Level.WallsKill);
         }
-
+        /// <summary>
+        /// обрабатывает один шаг игры
+        /// </summary>
+        /// <returns></returns>
         public bool Tick()
         {
             PreviousBody = new List<Point>(Snake.Body);
@@ -212,7 +231,10 @@ namespace Snake.GameLogic
             return true;
 
         }
-
+        /// <summary>
+        /// метод начисляет очки за еду и эффекты
+        /// </summary>
+        /// <param name="type"></param>
         private void ApplyFoodEffect(FoodType type)
         {
             switch (type)
@@ -238,7 +260,10 @@ namespace Snake.GameLogic
                     break;
             }
         }
-
+        /// <summary>
+        /// обработчик эффектов
+        /// </summary>
+        /// <param name="deltaSeconds"></param>
         private void DecrementEffects(double deltaSeconds)
         {
             if (ghostSecondsLeft > 0)

@@ -15,7 +15,11 @@ namespace Snake.GameLogic
         public int Scissors { get; set; } = 5;
 
         public int Total => Apple + GoldenApple + Ghost + Freeze + Scissors;
-
+        /// <summary>
+        /// спавн еды
+        /// </summary>
+        /// <param name="random"></param>
+        /// <returns></returns>
         public FoodType Roll(Random random)
         {
             int r = random.Next(0, Total);

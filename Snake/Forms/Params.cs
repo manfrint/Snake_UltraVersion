@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Snake.GameLogic;
 
 namespace Snake.Forms
 {
@@ -23,7 +22,11 @@ namespace Snake.Forms
         {
             this.Close();
         }
-
+        /// <summary>
+        /// загрузка параметров
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Params_Load(object sender, EventArgs e)
         {
             numSpeed.Value = GameSettings.BaseSpeedMs;
@@ -33,7 +36,11 @@ namespace Snake.Forms
             numMusicVolume.Value = Properties.Settings.Default.MusicVolume;
             numSfxVolume.Value = Properties.Settings.Default.SfxVolume;
         }
-
+        /// <summary>
+        /// сохранение параметров
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void button2_Click(object sender, EventArgs e)
         {
             Properties.Settings.Default.MusicVolume = (int)numMusicVolume.Value;
@@ -45,16 +52,6 @@ namespace Snake.Forms
             Properties.Settings.Default.Save();
             SoundManager.UpdateVolumes();
             this.Close();
-        }
-        private void numMusicVolume_ValueChanged(object sender, EventArgs e)
-        {
-            Properties.Settings.Default.MusicVolume = (int)numMusicVolume.Value;
-            SoundManager.UpdateVolumes();
-        }
-
-        private void numSfxVolume_ValueChanged(object sender, EventArgs e)
-        {
-            Properties.Settings.Default.SfxVolume = (int)numSfxVolume.Value;
         }
     }
 }

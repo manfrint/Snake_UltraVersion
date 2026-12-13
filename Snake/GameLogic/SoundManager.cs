@@ -19,7 +19,9 @@ namespace Snake
 
         public static float MusicVolume => Properties.Settings.Default.MusicVolume / 100f;
         public static float SfxVolume => Properties.Settings.Default.SfxVolume / 100f;
-
+        /// <summary>
+        /// обработчик звука
+        /// </summary>
         public static void InitializeSounds()
         {
             string eatPath = ExtractResource(Properties.Resources.eat, "eat.wav");
@@ -36,7 +38,11 @@ namespace Snake
             teleportPlayer = CreateSinglePlayer(ExtractResource(Properties.Resources.tp, "tp.wav"));
             victoryPlayer = CreateSinglePlayer(ExtractResource(Properties.Resources.victory, "victory.wav"));
         }
-
+        /// <summary>
+        /// создает плеер для одиночных звуков
+        /// </summary>
+        /// <param name="path"></param>
+        /// <returns></returns>
         private static MediaPlayer CreateSinglePlayer(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
@@ -44,7 +50,12 @@ namespace Snake
             p.Open(new Uri(path));
             return p;
         }
-
+        /// <summary>
+        /// метод доступа
+        /// </summary>
+        /// <param name="resource"></param>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
         private static string ExtractResource(UnmanagedMemoryStream resource, string fileName)
         {
             if (resource == null) return null;
@@ -62,7 +73,11 @@ namespace Snake
             }
             catch { return null; }
         }
-
+        /// <summary>
+        /// включение фоновой музыки
+        /// </summary>
+        /// <param name="resourceStream"></param>
+        /// <param name="extension"></param>
         public static void PlayBgmFromResource(UnmanagedMemoryStream resourceStream, string extension = ".wav")
         {
             try
@@ -83,12 +98,16 @@ namespace Snake
             }
             catch { }
         }
-
+        /// <summary>
+        /// остановка фоновой музыки
+        /// </summary>
         public static void StopBgm()
         {
             bgmPlayer.Stop();
         }
-
+        /// <summary>
+        /// воспроизведение звука еды
+        /// </summary>
         public static void PlayEatSound()
         {
             if (eatPlayers.Count == 0) return;
@@ -103,7 +122,10 @@ namespace Snake
         public static void PlayGameOverSound() => PlaySingle(gameOverPlayer);
         public static void PlayTeleportSound() => PlaySingle(teleportPlayer);
         public static void PlayVictorySound() => PlaySingle(victoryPlayer);
-
+        /// <summary>
+        /// воспроизведение одиночного звука
+        /// </summary>
+        /// <param name="player"></param>
         private static void PlaySingle(MediaPlayer player)
         {
             if (player == null) return;
@@ -111,7 +133,9 @@ namespace Snake
             player.Volume = SfxVolume;
             player.Play();
         }
-
+        /// <summary>
+        /// изменение звука
+        /// </summary>
         public static void UpdateVolumes()
         {
             bgmPlayer.Volume = MusicVolume;

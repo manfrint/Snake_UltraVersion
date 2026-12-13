@@ -8,6 +8,9 @@ namespace Snake.GameLogic
 {
     public static class Levels
     {
+        /// <summary>
+        /// 1 уровень
+        /// </summary>
         public static Level Level1 => new Level
         {
             Number = 1,
@@ -29,7 +32,9 @@ namespace Snake.GameLogic
                 Scissors = 5
             }
         };
-
+        /// <summary>
+        /// 2 уровень
+        /// </summary>
         public static Level Level2 => new Level
         {
             Number = 2,
@@ -51,7 +56,9 @@ namespace Snake.GameLogic
                 Scissors = 5
             }
         };
-
+        /// <summary>
+        /// 3 уровень
+        /// </summary>
         public static Level Level3 => new Level
         {
             Number = 3,
