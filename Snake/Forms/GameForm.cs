@@ -54,7 +54,12 @@ namespace Snake.Forms
         private void GameForm_Load(object sender, EventArgs e)
         {
             if (level == null) return;
-
+            SoundManager.PlayBgmFromResource(Properties.Resources.ost, ".wav");
+            if (timer != null)
+            {
+                timer.Stop();
+                timer.Dispose();
+            }
             engine = new Engine(level);
 
             FormBorderStyle = FormBorderStyle.Sizable;
@@ -371,6 +376,11 @@ namespace Snake.Forms
         {
             base.OnFormClosed(e);
             SoundManager.StopBgm();
+            if (timer != null)
+            {
+                timer.Stop();
+                timer.Dispose();
+            }
         }
     }
 }

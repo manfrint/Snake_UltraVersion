@@ -178,14 +178,10 @@ namespace Snake.GameLogic
             Snake.Move(shouldGrow, wrap);
 
             if (Teleports.TryGetValue(Snake.Body[0], out Point dest))
-                Snake.Body[0] = dest;
-
-            if (ateFood)
             {
-                ApplyFoodEffect(eatenType);
-                RegenerateFood();
+                Snake.Body[0] = dest;
+                SoundManager.PlayTeleportSound();
             }
-
             bool wallHit = Level.WallsKill && Snake.WallCollision();
             bool selfHit = Snake.SelfCollision();
             bool rockHit = Rocks.Contains(Snake.Body[0]);
@@ -218,7 +214,7 @@ namespace Snake.GameLogic
                     Score += 1;
                     break;
                 case FoodType.GoldenApple:
-                    Score += 5;
+                    Score += 2;
                     speedBoostSecondsLeft = SpeedBoostDurationSeconds;
                     break;
                 case FoodType.Ghost:

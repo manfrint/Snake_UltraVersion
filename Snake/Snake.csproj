@@ -149,9 +149,5 @@
   <ItemGroup>
     <None Include="Resources\png-transparent-computer-icons-repeat-sign-refresh-text-desktop-wallpaper-sign-Photoroom.png" />
   </ItemGroup>
-  <ItemGroup>
-    <Content Include="Sounds\eat.wav" />
-    <Content Include="Sounds\gameover.wav" />
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

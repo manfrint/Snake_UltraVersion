@@ -9,48 +9,63 @@ namespace Snake
     public static class SoundManager
     {
         private static MediaPlayer bgmPlayer = new MediaPlayer();
+        private static bool isBgmPlaying = false;
 
         public static float MusicVolume => Properties.Settings.Default.MusicVolume / 100f;
 
-        public static void PlayBgm(string filePath)
+        public static void PlayBgmFromResource(UnmanagedMemoryStream resourceStream, string extension = ".wav")
         {
             try
             {
-                bgmPlayer.Open(new Uri(Path.GetFullPath(filePath)));
+                if (isBgmPlaying) return;
+                string tempPath = Path.Combine(Path.GetTempPath(), "SnakeGame_BGM" + extension);
+
+                if (!File.Exists(tempPath))
+                {
+                    using (FileStream fileStream = File.Create(tempPath))
+                    {
+                        resourceStream.CopyTo(fileStream);
+                    }
+                }
+
+                bgmPlayer.Open(new Uri(tempPath));
                 bgmPlayer.Volume = MusicVolume;
                 bgmPlayer.MediaEnded += (s, e) => { bgmPlayer.Position = TimeSpan.Zero; bgmPlayer.Play(); };
                 bgmPlayer.Play();
+                isBgmPlaying = true;
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка музыки: {ex.Message}");
-            }
+            catch {}
         }
 
         public static void StopBgm()
         {
+            if (!isBgmPlaying) return;
             bgmPlayer.Stop();
             bgmPlayer.Close();
+            isBgmPlaying = false;
         }
-
         public static void PlayEatSound()
         {
-            PlayEffect("Sounds/eat.wav");
+            try 
+            { 
+                new SoundPlayer(Properties.Resources.eat).Play(); 
+            }
+            catch { }
         }
 
         public static void PlayGameOverSound()
         {
-            PlayEffect("Sounds/gameover.wav");
+            try
+            {
+                new SoundPlayer(Properties.Resources.gameover).Play();
+            }
+            catch { }
         }
-
-        private static void PlayEffect(string soundPath)
+        public static void PlayTeleportSound()
         {
             try
             {
-                using (var player = new SoundPlayer(soundPath))
-                {
-                    player.Play();
-                }
+                new SoundPlayer(Properties.Resources.tp).Play();
             }
             catch { }
         }
