@@ -16,6 +16,7 @@ namespace Snake
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            SoundManager.InitializeSounds();
             Application.Run(new MainForm());
         }
     }

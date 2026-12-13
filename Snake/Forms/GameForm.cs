@@ -201,17 +201,17 @@ namespace Snake.Forms
 
             var g = e.Graphics;
 
-            Color frameColor = Color.FromArgb(50, 35, 15);
+            Color frameColor = Color.FromArgb(63, 6, 12);
             g.Clear(frameColor);
 
             int fieldWidthPx = level.Width * cell;
             int fieldHeightPx = level.Height * cell;
             var fieldRect = new Rectangle(offsetX, offsetY, fieldWidthPx, fieldHeightPx);
 
-            using (var fieldBrush = new SolidBrush(Color.Olive))
+            using (var fieldBrush = new SolidBrush(Color.FromArgb(65, 75, 25)))
                 g.FillRectangle(fieldBrush, fieldRect);
 
-            using (var borderPen = new Pen(Color.FromArgb(30, 20, 5), 6))
+            using (var borderPen = new Pen(Color.FromArgb(30, 3, 6), 6))
                 g.DrawRectangle(borderPen, Rectangle.Inflate(fieldRect, 3, 3));
 
             using (var innerPen = new Pen(Color.FromArgb(90, 70, 30), 2))
@@ -222,7 +222,12 @@ namespace Snake.Forms
             g.PixelOffsetMode = PixelOffsetMode.Half;
 
             foreach (var rock in engine.Rocks)
-                g.FillRectangle(Brushes.DimGray, rock.X * cell, rock.Y * cell, cell, cell);
+            {
+                using (var rockBrush = new SolidBrush(Color.FromArgb(40, 40, 40)))
+                {
+                    g.FillRectangle(rockBrush, rock.X * cell, rock.Y * cell, cell, cell);
+                }
+            }
 
             foreach (var tp in engine.Teleports.Keys)
                 DrawTeleport(g, tp);
@@ -251,14 +256,15 @@ namespace Snake.Forms
                 prev = curr;
                 t = 1.0;
             }
-
-            Brush bodyBrush = Brushes.ForestGreen;
+            SolidBrush bodyBrush = new SolidBrush(Color.FromArgb(171, 181, 27));
             SolidBrush ghostBrush = null;
+
             if (engine.IsGhost)
             {
-                ghostBrush = new SolidBrush(Color.FromArgb(120, 100, 200, 100));
+                ghostBrush = new SolidBrush(Color.FromArgb(120, 171, 181, 27));
                 bodyBrush = ghostBrush;
             }
+
             for (int i = curr.Count - 1; i >= 0; i--)
             {
                 PointF pos;
@@ -273,7 +279,7 @@ namespace Snake.Forms
                 {
                     if (engine.IsGhost)
                     {
-                        using (var hb = new SolidBrush(Color.FromArgb(180, 150, 220, 150)))
+                        using (var hb = new SolidBrush(Color.FromArgb(180, 171, 181, 27)))
                             g.FillRectangle(hb, rect);
                     }
                     g.DrawImage(Properties.Resources.Venomancer_mapicon_dota2_gameasset, rect);
@@ -283,8 +289,8 @@ namespace Snake.Forms
                     g.FillRectangle(bodyBrush, rect);
                 }
             }
-
             if (ghostBrush != null) ghostBrush.Dispose();
+            else bodyBrush.Dispose();
         }
 
         private PointF Interpolate(Point prev, Point curr, double t)
@@ -304,7 +310,7 @@ namespace Snake.Forms
                 g.FillEllipse(b, rect);
             using (var p = new Pen(Color.MediumPurple, Math.Max(2, cell / 12f)))
                 g.DrawEllipse(p, rect);
-            using (var f = new Font("Segoe UI Symbol", cell * 0.5f))
+            using (var f = new Font("Franklin Gothic Medium", cell * 0.5f))
             {
                 var size = g.MeasureString("◉", f);
                 g.DrawString("◉", f, Brushes.White,
@@ -321,43 +327,27 @@ namespace Snake.Forms
             switch (food.Type)
             {
                 case FoodType.Apple:
-                    g.FillEllipse(Brushes.Red, rect);
+                    g.DrawImage(Properties.Resources.apple, rect);
                     break;
                 case FoodType.GoldenApple:
-                    g.FillEllipse(Brushes.Gold, rect);
-                    using (var pen = new Pen(Color.DarkGoldenrod, Math.Max(2, cell / 15f)))
-                        g.DrawEllipse(pen, rect);
+                    g.DrawImage(Properties.Resources.gold, rect);
                     break;
                 case FoodType.Ghost:
-                    using (var b = new SolidBrush(Color.FromArgb(140, 200, 200, 255)))
-                        g.FillEllipse(b, rect);
+                    g.DrawImage(Properties.Resources.invis, rect);
                     break;
                 case FoodType.Freeze:
-                    g.FillEllipse(Brushes.LightBlue, rect);
-                    DrawCenteredSymbol(g, "❄", rect, Brushes.White);
+                    g.DrawImage(Properties.Resources.snow, rect);
                     break;
                 case FoodType.Scissors:
-                    g.FillEllipse(Brushes.Silver, rect);
-                    DrawCenteredSymbol(g, "✂", rect, Brushes.Black);
+                    g.DrawImage(Properties.Resources.noznici, rect);
                     break;
-            }
-        }
-
-        private void DrawCenteredSymbol(Graphics g, string symbol, Rectangle rect, Brush brush)
-        {
-            using (var f = new Font("Segoe UI Symbol", cell * 0.5f))
-            {
-                var size = g.MeasureString(symbol, f);
-                g.DrawString(symbol, f, brush,
-                    rect.X + (cell - size.Width) / 2,
-                    rect.Y + (cell - size.Height) / 2);
             }
         }
 
         private void DrawHud(Graphics g)
         {
             float fontSize = Math.Max(10f, Math.Min(28f, cell * 0.45f));
-            using (var font = new Font("Segoe UI", fontSize, FontStyle.Bold))
+            using (var font = new Font("Franklin Gothic Medium", fontSize, FontStyle.Bold))
             {
                 g.DrawString($"Ур.{level.Number}  Очки: {engine.Score}",
                              font, Brushes.White, 8, 8);
