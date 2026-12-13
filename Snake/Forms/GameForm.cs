@@ -96,32 +96,31 @@ namespace Snake.Forms
 
         private void Timer_Tick(object sender, EventArgs e)
         {
+            if (IsDisposed) return;
+
             double deltaMs = gameStopwatch.Elapsed.TotalMilliseconds;
             gameStopwatch.Restart();
 
-            tickAccumulator += deltaMs;
+            if (deltaMs > 100) deltaMs = 100;
 
-            if (deltaMs > 200) tickAccumulator = currentTickInterval;
+            tickAccumulator += deltaMs;
 
             if (tickAccumulator >= currentTickInterval)
             {
                 tickAccumulator -= currentTickInterval;
-
-                if (tickAccumulator > currentTickInterval)
-                    tickAccumulator = currentTickInterval;
+                if (tickAccumulator > currentTickInterval) tickAccumulator = currentTickInterval;
 
                 if (!engine.Tick())
                 {
                     timer.Stop();
+                    SoundManager.PlayGameOverSound();
                     ShowGameOver();
                     return;
                 }
-                double baseAcceleration = Math.Pow(GameSettings.AccelerationCoefficient, engine.Score);
-                double finalInterval = level.BaseInterval * baseAcceleration * engine.SpeedMultiplier;
 
-                currentTickInterval = (int)finalInterval;
+                currentTickInterval = (int)(level.BaseInterval * engine.SpeedMultiplier);
                 if (currentTickInterval < 50) currentTickInterval = 50;
-                if (currentTickInterval > 1000) currentTickInterval = 1000;
+                if (currentTickInterval > 900) currentTickInterval = 900;
             }
 
             Invalidate();
@@ -367,6 +366,11 @@ namespace Snake.Forms
                     g.DrawString($"Заморозка: {engine.FreezeSecondsLeft}с", font, Brushes.LightBlue, x, y);
                 }
             }
+        }
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+            SoundManager.StopBgm();
         }
     }
 }

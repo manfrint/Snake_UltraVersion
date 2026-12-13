@@ -30,15 +30,31 @@ namespace Snake.Forms
             numAcceleration.Value = (decimal)GameSettings.AccelerationCoefficient;
             numGridSize.Value = GameSettings.GridSize;
             chkWallsKill.Checked = GameSettings.WallsKill;
+            numMusicVolume.Value = Properties.Settings.Default.MusicVolume;
+            numSfxVolume.Value = Properties.Settings.Default.SfxVolume;
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
+            Properties.Settings.Default.MusicVolume = (int)numMusicVolume.Value;
+            Properties.Settings.Default.SfxVolume = (int)numSfxVolume.Value;
             GameSettings.BaseSpeedMs = (int)numSpeed.Value;
             GameSettings.AccelerationCoefficient = (double)numAcceleration.Value;
             GameSettings.GridSize = (int)numGridSize.Value;
             GameSettings.WallsKill = chkWallsKill.Checked;
+            Properties.Settings.Default.Save();
+            SoundManager.UpdateVolumes();
             this.Close();
+        }
+        private void numMusicVolume_ValueChanged(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.MusicVolume = (int)numMusicVolume.Value;
+            SoundManager.UpdateVolumes();
+        }
+
+        private void numSfxVolume_ValueChanged(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.SfxVolume = (int)numSfxVolume.Value;
         }
     }
 }

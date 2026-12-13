@@ -33,6 +33,7 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="PresentationCore" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -44,6 +45,7 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
+    <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Forms\GameForm.cs">
@@ -83,7 +85,7 @@
     <Compile Include="GameLogic\Level.cs" />
     <Compile Include="GameLogic\Levels.cs" />
     <Compile Include="GameLogic\Movement.cs" />
-    <Compile Include="GameLogic\Sound.cs" />
+    <Compile Include="GameLogic\SoundManager.cs" />
     <Compile Include="Objects\Food.cs" />
     <Compile Include="Objects\Snake.cs" />
     <Compile Include="Program.cs" />
@@ -146,6 +148,10 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\png-transparent-computer-icons-repeat-sign-refresh-text-desktop-wallpaper-sign-Photoroom.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Sounds\eat.wav" />
+    <Content Include="Sounds\gameover.wav" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -198,9 +198,16 @@ namespace Snake.GameLogic
 
             if (wallHit || selfHit || rockHit)
                 return false;
+            if (ateFood)
+            {
+                SoundManager.PlayEatSound();
+                ApplyFoodEffect(eatenType);
+                RegenerateFood();
+            }
 
             DecrementEffects(deltaSeconds);
             return true;
+
         }
 
         private void ApplyFoodEffect(FoodType type)

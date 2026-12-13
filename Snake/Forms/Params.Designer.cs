@@ -39,9 +39,15 @@
             this.numGridSize = new System.Windows.Forms.NumericUpDown();
             this.button2 = new System.Windows.Forms.Button();
             this.chkWallsKill = new System.Windows.Forms.CheckBox();
+            this.numMusicVolume = new System.Windows.Forms.NumericUpDown();
+            this.numSfxVolume = new System.Windows.Forms.NumericUpDown();
+            this.label5 = new System.Windows.Forms.Label();
+            this.label6 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.numSpeed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numAcceleration)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numGridSize)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numMusicVolume)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numSfxVolume)).BeginInit();
             this.SuspendLayout();
             // 
             // button1
@@ -53,7 +59,7 @@
             this.button1.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(47)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
             this.button1.FlatAppearance.BorderSize = 0;
             this.button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button1.Location = new System.Drawing.Point(355, 263);
+            this.button1.Location = new System.Drawing.Point(358, 530);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(90, 87);
             this.button1.TabIndex = 0;
@@ -196,7 +202,7 @@
             this.button2.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(47)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
             this.button2.FlatAppearance.BorderSize = 0;
             this.button2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button2.Location = new System.Drawing.Point(451, 263);
+            this.button2.Location = new System.Drawing.Point(465, 540);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(90, 87);
             this.button2.TabIndex = 6;
@@ -215,18 +221,82 @@
             this.chkWallsKill.TabIndex = 7;
             this.chkWallsKill.UseVisualStyleBackColor = false;
             // 
+            // numMusicVolume
+            // 
+            this.numMusicVolume.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(47)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.numMusicVolume.ForeColor = System.Drawing.Color.White;
+            this.numMusicVolume.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            0});
+            this.numMusicVolume.Location = new System.Drawing.Point(394, 260);
+            this.numMusicVolume.Name = "numMusicVolume";
+            this.numMusicVolume.Size = new System.Drawing.Size(147, 38);
+            this.numMusicVolume.TabIndex = 5;
+            this.numMusicVolume.Value = new decimal(new int[] {
+            50,
+            0,
+            0,
+            0});
+            // 
+            // numSfxVolume
+            // 
+            this.numSfxVolume.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(47)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.numSfxVolume.ForeColor = System.Drawing.Color.White;
+            this.numSfxVolume.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            0});
+            this.numSfxVolume.Location = new System.Drawing.Point(394, 318);
+            this.numSfxVolume.Name = "numSfxVolume";
+            this.numSfxVolume.Size = new System.Drawing.Size(147, 38);
+            this.numSfxVolume.TabIndex = 5;
+            this.numSfxVolume.Value = new decimal(new int[] {
+            50,
+            0,
+            0,
+            0});
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.BackColor = System.Drawing.Color.Transparent;
+            this.label5.ForeColor = System.Drawing.Color.White;
+            this.label5.Location = new System.Drawing.Point(12, 264);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(254, 34);
+            this.label5.TabIndex = 4;
+            this.label5.Text = "Громкость музыки";
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.BackColor = System.Drawing.Color.Transparent;
+            this.label6.ForeColor = System.Drawing.Color.White;
+            this.label6.Location = new System.Drawing.Point(12, 322);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(279, 34);
+            this.label6.TabIndex = 4;
+            this.label6.Text = "Громкость эффектов";
+            // 
             // Params
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(15F, 34F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(98)))), ((int)(((byte)(138)))), ((int)(((byte)(15)))));
             this.BackgroundImage = global::Snake.Properties.Resources.fon;
-            this.ClientSize = new System.Drawing.Size(553, 362);
+            this.ClientSize = new System.Drawing.Size(553, 654);
             this.Controls.Add(this.chkWallsKill);
             this.Controls.Add(this.button2);
+            this.Controls.Add(this.numSfxVolume);
+            this.Controls.Add(this.numMusicVolume);
             this.Controls.Add(this.numGridSize);
             this.Controls.Add(this.numAcceleration);
             this.Controls.Add(this.numSpeed);
+            this.Controls.Add(this.label6);
+            this.Controls.Add(this.label5);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.label2);
@@ -245,6 +315,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.numSpeed)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numAcceleration)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numGridSize)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numMusicVolume)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numSfxVolume)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -262,5 +334,9 @@
         private System.Windows.Forms.NumericUpDown numGridSize;
         private System.Windows.Forms.Button button2;
         private System.Windows.Forms.CheckBox chkWallsKill;
+        private System.Windows.Forms.NumericUpDown numMusicVolume;
+        private System.Windows.Forms.NumericUpDown numSfxVolume;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.Label label6;
     }
 }
